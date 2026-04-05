@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditoría | Banking Transfer System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/admin-theme.css">
+    <style>
+        /* Immutable badge */
+        .immutable-banner {
+            background: linear-gradient(135deg, var(--bank-navy) 0%, #1e3a5f 100%);
+            border-radius: var(--border-radius);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            color: white;
+        }
+        .immutable-banner .icon {
+            width: 36px;
+            height: 36px;
+            background: var(--bank-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bank-navy);
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .immutable-banner p {
+            font-size: 13px;
+            line-height: 1.5;
+            opacity: 0.9;
+            margin: 0;
+        }
+        .immutable-banner strong {
+            opacity: 1;
+            font-weight: 700;
+        }
+
+        /* Transaction type markers */
+        .tx-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .tx-type.debit    { background: #fff0f0; color: var(--danger); border: 1px solid #fecaca; }
+        .tx-type.credit   { background: #f0fff4; color: var(--success); border: 1px solid #a7f3d0; }
+        .tx-type.fee      { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+        .tx-type.reversal { background: var(--info-light); color: var(--bank-blue); border: 1px solid #93c5fd; }
+
+        /* Balance change visual */
+        .balance-change {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .balance-change .before {
+            font-size: 11px;
+            color: var(--gray-400);
+            font-family: var(--font-mono);
+            text-decoration: line-through;
+        }
+        .balance-change .after {
+            font-size: 13px;
+            font-weight: 700;
+            font-family: var(--font-mono);
+        }
+
+        /* Filter chips */
+        .type-filter-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .type-chip {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1.5px solid transparent;
+            transition: all var(--transition-fast);
+        }
+        .type-chip.all     { border-color: var(--bank-navy); color: var(--bank-navy); }
+        .type-chip.all.active { background: var(--bank-navy); color: white; }
+        .type-chip.debit   { border-color: var(--danger); color: var(--danger); }
+        .type-chip.debit.active { background: var(--danger); color: white; }
+        .type-chip.credit  { border-color: var(--success); color: var(--success); }
+        .type-chip.credit.active { background: var(--success); color: white; }
+        .type-chip.fee     { border-color: #d69e2e; color: #92400e; }
+        .type-chip.fee.active { background: #d69e2e; color: white; }
+        .type-chip.reversal { border-color: var(--bank-blue); color: var(--bank-blue); }
+        .type-chip.reversal.active { background: var(--bank-blue); color: white; }
+
+        /* Row detail expand */
+        .detail-row {
+            display: none;
+            background: var(--gray-50);
+        }
+        .detail-row.open { display: table-row; }
+        .detail-row td {
+            padding: 16px 24px !important;
+            border-bottom: 2px solid var(--bank-gold) !important;
+        }
+        .detail-inner {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        .detail-field .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gray-500); margin-bottom: 4px; }
+        .detail-field .val   { font-size: 13px; font-weight: 600; color: var(--gray-800); font-family: var(--font-mono); word-break: break-all; }
+
+        tr.expandable { cursor: pointer; }
+        tr.expandable:hover td { background: rgba(26,54,93,0.03); }
+
+        .expand-icon { font-size: 11px; color: var(--gray-400); transition: transform 0.2s; }
+        .expand-icon.open { transform: rotate(90deg); }
+
+        /* Performed by badge */
+        .performer {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+        .performer .avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-size: 9px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Sticky table header (in long tables) */
+        .audit-table-wrap { max-height: 600px; overflow-y: auto; }
+        .audit-table-wrap thead th { position: sticky; top: 0; z-index: 2; }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="bank-logo"><i class="fas fa-university"></i></div>
+            <div class="bank-brand">
+                <h1>SecureBank</h1>
+                <span>Administración</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Principal</div>
+                <a href="index.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+                <a href="users.html" class="nav-item"><i class="fas fa-users"></i><span>Usuarios</span></a>
+                <a href="accounts.html" class="nav-item"><i class="fas fa-wallet"></i><span>Cuentas</span></a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">Operaciones</div>
+                <a href="transfers.html" class="nav-item"><i class="fas fa-exchange-alt"></i><span>Transferencias</span></a>
+                <a href="approvals.html" class="nav-item">
+                    <i class="fas fa-clipboard-check"></i><span>Aprobaciones</span>
+                    <span class="nav-badge">3</span>
+                </a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">Reportes</div>
+                <a href="reports.html" class="nav-item"><i class="fas fa-file-alt"></i><span>Reportes</span></a>
+                <a href="audit.html" class="nav-item active"><i class="fas fa-history"></i><span>Auditoría</span></a>
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="admin-info">
+                <div class="admin-avatar">AD</div>
+                <div class="admin-details">
+                    <div class="admin-name">Admin User</div>
+                    <div class="admin-role">Administrador</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="top-header">
+            <div class="header-search">
+                <i class="fas fa-search"></i>
+                <input type="text" id="auditSearch" placeholder="Buscar por cuenta, transferencia o usuario..." oninput="filterAudit()">
+            </div>
+            <div class="header-actions">
+                <button class="header-btn"><i class="fas fa-bell"></i><span class="notification-dot"></span></button>
+                <button class="header-btn"><i class="fas fa-cog"></i></button>
+            </div>
+        </header>
+
+        <div class="content-area">
+            <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;">
+                <div>
+                    <h1 class="page-title">Historial de Auditoría</h1>
+                    <p class="page-subtitle">Registro inmutable de todos los movimientos contables del sistema</p>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:4px;">
+                    <button class="btn btn-outline btn-sm" onclick="exportAudit('CSV')">
+                        <i class="fas fa-file-csv"></i> Exportar CSV
+                    </button>
+                    <button class="btn btn-outline btn-sm" onclick="exportAudit('PDF')">
+                        <i class="fas fa-file-pdf"></i> Exportar PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Immutable Record Banner -->
+            <div class="immutable-banner">
+                <div class="icon"><i class="fas fa-lock"></i></div>
+                <p>
+                    <strong>Registro Inmutable (Append-Only)</strong> — Cada entrada en <code>TransactionHistory</code> es permanente.
+                    Nunca se modifica ni elimina. Solo se insertan nuevos registros.
+                    Refleja el estado exacto de <code>balanceBefore</code> y <code>balanceAfter</code> de cada operación contable.
+                    <strong>ROLE_AUDITOR</strong> tiene acceso de solo lectura a este historial.
+                </p>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card animate-in">
+                    <div class="stat-icon blue"><i class="fas fa-list-ul"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-label">Registros Totales</div>
+                        <div class="stat-value">18,924</div>
+                        <div class="stat-change positive"><i class="fas fa-arrow-up"></i> 47 nuevos hoy</div>
+                    </div>
+                </div>
+                <div class="stat-card animate-in">
+                    <div class="stat-icon red"><i class="fas fa-arrow-up"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-label">DEBITs Registrados</div>
+                        <div class="stat-value">7,241</div>
+                        <div class="stat-change negative"><i class="fas fa-minus"></i> Salidas de fondos</div>
+                    </div>
+                </div>
+                <div class="stat-card animate-in">
+                    <div class="stat-icon green"><i class="fas fa-arrow-down"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-label">CREDITs Registrados</div>
+                        <div class="stat-value">7,238</div>
+                        <div class="stat-change positive"><i class="fas fa-plus"></i> Entradas de fondos</div>
+                    </div>
+                </div>
+                <div class="stat-card animate-in">
+                    <div class="stat-icon gold"><i class="fas fa-percentage"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-label">FEEs Cobradas</div>
+                        <div class="stat-value">4,445</div>
+                        <div class="stat-change positive"><i class="fas fa-dollar-sign"></i> Ingresos del sistema</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar" style="flex-direction:column;align-items:flex-start;gap:16px;">
+                <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;width:100%;">
+                    <div class="filter-group">
+                        <label class="filter-label">Cuenta:</label>
+                        <input type="text" class="form-input" style="width:180px;" placeholder="ACC-XXXXXXXXXX">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Transferencia:</label>
+                        <input type="text" class="form-input" style="width:200px;" placeholder="TRF-YYYYMMDD-XXXXXXXX">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Desde:</label>
+                        <input type="date" class="form-input" style="width:150px;" value="2026-04-01">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Hasta:</label>
+                        <input type="date" class="form-input" style="width:150px;" value="2026-04-03">
+                    </div>
+                    <button class="btn btn-primary btn-sm" style="margin-left:auto;">
+                        <i class="fas fa-filter"></i> Filtrar
+                    </button>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <span class="filter-label">Tipo:</span>
+                    <div class="type-filter-chips">
+                        <span class="type-chip all active" onclick="filterByType('ALL',this)">Todos</span>
+                        <span class="type-chip debit" onclick="filterByType('DEBIT',this)">DEBIT</span>
+                        <span class="type-chip credit" onclick="filterByType('CREDIT',this)">CREDIT</span>
+                        <span class="type-chip fee" onclick="filterByType('FEE',this)">FEE</span>
+                        <span class="type-chip reversal" onclick="filterByType('REVERSAL',this)">REVERSAL</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-shield-alt" style="color:var(--bank-navy);"></i>
+                        TransactionHistory
+                    </h3>
+                    <span style="font-size:13px;color:var(--gray-500);">
+                        <i class="fas fa-lock" style="font-size:11px;"></i>
+                        Solo lectura · Mostrando 1-12 de 18,924
+                    </span>
+                </div>
+                <div class="card-body" style="padding:0;">
+                    <div class="audit-table-wrap">
+                        <table class="data-table" id="auditTable">
+                            <thead>
+                                <tr>
+                                    <th style="width:30px;"></th>
+                                    <th>Fecha</th>
+                                    <th>Cuenta</th>
+                                    <th>Referencia</th>
+                                    <th>Tipo</th>
+                                    <th>Monto</th>
+                                    <th>Saldo Antes → Después</th>
+                                    <th>Ejecutado por</th>
+                                    <th>Descripción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="auditBody">
+
+                                <!-- Row 1: DEBIT -->
+                                <tr class="expandable" onclick="toggleRow('r1')">
+                                    <td><i class="fas fa-chevron-right expand-icon" id="icon-r1"></i></td>
+                                    <td style="white-space:nowrap;font-size:13px;">2026-04-03<br><span style="color:var(--gray-500);font-size:11px;">10:30:22 UTC</span></td>
+                                    <td><span style="font-family:var(--font-mono);font-size:12px;font-weight:600;">ACC-1234567890</span></td>
+                                    <td><a href="#" style="font-family:var(--font-mono);font-size:12px;color:var(--bank-blue);">TRF-20260403-001</a></td>
+                                    <td><span class="tx-type debit"><i class="fas fa-minus-circle"></i> DEBIT</span></td>
+                                    <td class="amount negative">-$1,250.00</td>
+                                    <td>
+                                        <div class="balance-change">
+                                            <span class="before">$13,700.50</span>
+                                            <span class="after" style="color:var(--danger);">$12,450.50</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="performer">
+                                            <div class="avatar" style="background:var(--bank-blue-light);color:white;">JD</div>
+                                            johndoe
+                                        </span>
+                                    </td>
+                                    <td style="font-size:13px;color:var(--gray-600);">Transferencia INTERNAL enviada</td>
+                                </tr>
+                                <tr class="detail-row" id="r1">
+                                    <td colspan="9">
+                                        <div class="detail-inner">
+                                            <div class="detail-field"><div class="label">ID Registro</div><div class="val">550e8400-e29b-41d4-a716-001</div></div>
+                                            <div class="detail-field"><div class="label">Account ID</div><div class="val">f47ac10b-58cc-4372-a567-001</div></div>
+                                            <div class="detail-field"><div class="label">Transfer ID</div><div class="val">a0eebc99-9c0b-4ef8-bb6d-001</div></div>
+                                            <div class="detail-field"><div class="label">Performed By (UUID)</div><div class="val">6ba7b810-9dad-11d1-80b4-001</div></div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Row 2: CREDIT -->
+                                <tr class="expandable" onclick="toggleRow('r2')">
+                                    <td><i class="fas fa-chevron-right expand-icon" id="icon-r2"></i></td>
+                                    <td style="white-space:nowrap;font-size:13px;">2026-04-03<br><span style="color:var(--gray-500);font-size:11px;">10:30:22 UTC</span></td>
+                                    <td><span style="font-family:var(--font-mono);font-size:12px;font-weight:600;">ACC-0987654321</span></td>
+                                    <td><a href="#" style="font-family:var(--font-mono);font-size:12px;color:var(--bank-blue);">TRF-20260403-001</a></td>
+                                    <td><span class="tx-type credit"><i class="fas fa-plus-circle"></i> CREDIT</span></td>
+                                    <td class="amount positive">+$1,250.00</td>
+                                    <td>
+                                        <div class="balance-change">
+                                            <span class="before">$8,200.00</span>
+                                            <span class="after" style="color:var(--success);">$9,450.00</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="performer">
+                                            <div class="avatar" style="background:var(--success);color:white;">SY</div>
+                                            system
+                                        </span>
+                                    </td>
+                                    <td style="font-size:13px;color:var(--gray-600);">Transferencia INTERNAL recibida</td>
+                                </tr>
+                                <tr class="detail-row" id="r2">
+                                    <td colspan="9">
+                                        <div class="detail-inner">
+                                            <div class="detail-field"><div class="label">ID Registro</div><div class="val">550e8400-e29b-41d4-a716-002</div></div>
+                                            <div class="detail-field"><div class="label">Account ID</div><div class="val">f47ac10b-58cc-4372-a567-002</div></div>
+                                            <div class="detail-field"><div class="label">Transfer ID</div><div class="val">a0eebc99-9c0b-4ef8-bb6d-001</div></div>
+                                            <div class="detail-field"><div class="label">Misma transacción @Transactional</div><div class="val" style="color:var(--success);">Atomicidad garantizada</div></div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Row 3: DEBIT + FEE pair from EXTERNAL -->
+                                <tr class="expandable" onclick="toggleRow('r3')">
+                                    <td><i class="fas fa-chevron-right expand-icon" id="icon-r3"></i></td>
+                                    <td style="white-space:nowrap;font-size:13px;">2026-04-03<br><span style="color:var(--gray-500);font-size:11px;">09:45:11 UTC</span></td>
+                                    <td><span style="font-family:var(--font-mono);font-size:12px;font-weight:600;">ACC-5556667777</span></td>
+                                    <td><a href="#" style="font-family:var(--font-mono);font-size:12px;color:var(--bank-blue);">TRF-20260403-002</a></td>
+                                    <td><span class="tx-type debit"><i class="fas fa-minus-circle"></i> DEBIT</span></td>
+                                    <td class="amount negative">-$3,500.00</td>
+                                    <td>
+                                        <div class="balance-change">
+                                            <span class="before">$22,515.00</span>
+                                            <span class="after" style="color:var(--danger);">$19,015.00</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="performer">
+                                            <div class="avatar" style="background:var(--bank-gold);color:var(--bank-navy);">JS</div>
+                                            janesmith
+                                        </span>
+                                    </td>
+                                    <td style="font-size:13px;color:var(--gray-600);">Transferencia EXTERNAL enviada</td>
+                                </tr>
+                                <tr class="detail-row" id="r3">
+                                    <td colspan="9">
+                                        <div class="detail-inner">
+                                            <div class="detail-field"><div class="label">ID Registro</div><div class="val">550e8400-e29b-41d4-a716-003</div></div>
+                                            <div class="detail-field"><div class="label">Account ID</div><div class="val">f47ac10b-58cc-4372-a567-003</div></div>
+                                            <div class="detail-field"><div class="label">Transfer ID</div><div class="val">a0eebc99-9c0b-4ef8-bb6d-002</div></div>
+                                            <div class="detail-field"><div class="label">Nota</div><div class="val" style="color:var(--warning);">Ver FEE asociado →</div></div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Row 4: FEE for EXTERNAL -->
+                                <tr class="expandable" onclick="toggleRow('r4')" style="background:rgba(201,162,39,0.04);">
+                                    <td><i class="fas fa-chevron-right expand-icon" id="icon-r4"></i></td>
+                                    <td style="white-space:nowrap;font-size:13px;">2026-04-03<br><span style="color:var(--gray-500);font-size:11px;">09:45:11 UTC</span></td>
+                                    <td><span style="font-family:var(--font-mono);font-size:12px;font-weight:600;">ACC-5556667777</span></td>
+                                    <td><a href="#" style="font-family:var(--font-mono);font-size:12px;color:var(--bank-blue);">TRF-20260403-002</a></td>
+                                    <td><span class="tx-type fee"><i class="fas fa-percentage"></i> FEE</span></td>
+                                    <td class="amount" style="color:#92400e;">-$15.00</td>
+                                    <td>
+                                        <div class="balance-change">
+                                            <span class="before">$19,015.00</span>
+                                            <span class="after" style="color:#92400e;">$19,000.00</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="performer">
+                                            <div class="avatar" style="background:var(--bank-gold);color:var(--bank-navy);">SY</div>
+                                            system
+                                        </span>
+                                    </td>
+                                    <td style="font-size:13px;color:var(--gray-600);">Comisión EXTERNAL: 0.5% de $3,500 = $15.00 (máx)</td>
+                                </tr>
+                                <tr class="detail-row" id="r4">
+                                    <td colspan="9">
+                                        <div class="detail-inner">
+                                            <div class="detail-field"><div class="label">ID Registro</div><div class="val">550e8400-e29b-41d4-a716-004</div></div>
+                                            <div class="detail-field"><div class="label">Tipo Fee</div><div class="val">PERCENTAGE · 0.5%</div></div>
+                                            <div class="detail-field"><div class="label">Cálculo</div><div class="val">$3,500 × 0.5% = $17.50 → capped $15.00</div></div>
+                                            <div class="detail-field"><div class="label">Regla Aplicada</div><div class="val">EXTERNAL: min $0.25 / max $15.00</div></div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Row 5: CREDIT (destino EXTERNAL) -->
+                                <tr class="expandable" onclick="toggleRow('r5')">
+                                    <td><i class="fas fa-chevron-right expand-icon" id="icon-r5"></i></td>
+                                    <td style="white-space:nowrap;font-size:13px;">2026-04-03<br><span style="color:var(--gray-500);font-size:11px;">09:45:11 UTC</span></td>
+                                    <td><span style="font-family:var(--font-mono);font-size:12px;font-weight:600;">ACC-1112223333</span></td>
+                                    <td><a href="#" style="font-family:var(--font-mono);font-size:12px;color:var(--bank-blue);">TRF-20260403-002</a></td>
+                                    <td><span class="tx-type credit"><i class="fas fa-plus-circle"></i> CREDIT</span></td>
+                                    <td class="amount positive">+$3,500.00</td>
+                                    <td>
+                                        <div class="balance-change">
+                                            <span class="before">$4,800.00</span>
+                                            <span class="after" style="color:var(--success);">$8,300.00</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="performer">
+                                            <div class="avatar" style="background:var(--success);color:white;">SY</div>
+                                            system
+                                        </span>
+                                    </td>
+                                    <td style="font-size:13px;color:var(--gray-600);">Transferencia EXTERNAL recibida</td>
+                                </tr>
+                                <tr class="detail-row" id="r5">
+                                    <td colspan="9">
+                                        <div class="detail-inner">
+                                            <div class="detail-field"><div class="label">ID Registro</div><div class="val">550e8400-e29b-41d4-a716-005</div></div>
+                                            <div class="detail-field"><div class="label">Account ID</div><div class="val">f47ac10b-58cc-4372-a567-005</div></div>
+                                            <div class="detail-field"><div class="label">Transfer ID</div><div class="val">a0eebc99-9c0b-4ef8-bb6d-002</div></div>
+                                            <div class="detail-field"><div class="label">Nota</div><div class="val" style="color:var(--success);">Cuenta FROZEN puede recibir fondos</div></div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Row 6: WIRE DEBIT -->
+                                <tr class="expandable" onclick="toggleRow('r6')">
+                                    <td><i class="fas fa-chevron-right expand-icon" id="icon-r6"></i></td>
+                                    <td style="white-space:nowrap;font-size:13px;">2026-04-03<br><span style="color:var(--gray-500);font-size:11px;">08:20:05 UTC</span></td>
+                                    <td><span style="font-family:var(--font-mono);font-size:12px;font-weight:600;">ACC-9998887777</span></td>
+                                    <td><a href="#" style="font-family:var(--font-mono);font-size:12px;color:var(--bank-blue);">TRF-20260403-003</a></td>
+                                    <td><span class="tx-type debit"><i class="fas fa-minus-circle"></i> DEBIT</span></td>
+                                    <td class="amount negative">-$15,000.00</td>
+                                    <td>
+                                        <div class="balance-change">
+                                            <span class="before">$87,350.00</span>
+                                            <span class="after" style="color:var(--danger);">$72,350.00</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="performer">
+                                            <div class="avatar" style="background:var(--gray-400);color:white;">CR</div>
+                                            corpuser
+                                        </span>
+                                    </td>
+                                    <td style="font-size:13px;color:var(--gray-600);">Transferencia WIRE enviada</td>
+                                </tr>
+                                <tr class="detail-row" id="r6">
+                                    <td colspan="9">
+                                        <div class="detail-inner">
+                                            <div class="detail-field"><div class="label">ID Registro</div><div class="val">550e8400-e29b-41d4-a716-006</div></div>
+                                            <div class="detail-field"><div class="label">Tipo Transferencia</div><div class="val">WIRE (banco externo)</div></div>
+                                            <div class="detail-field"><div class="label">Transfer ID</div><div class="val">a0eebc99-9c0b-4ef8-bb6d-003</div></div>
+                                            <div class="detail-field"><div class="label">Nota</div><div class="val">Requirió PENDING_APPROVAL (aprobada)</div></div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Row 7: WIRE FEE -->
+                                <tr class="expandable" onclick="toggleRow('r7')" style="background:rgba(201,162,39,0.04);">
+                                    <td><i class="fas fa-chevron-right expand-icon" id="icon-r7"></i></td>
+                                    <td style="white-space:nowrap;font-size:13px;">2026-04-03<br><span style="color:var(--gray-500);font-size:11px;">08:20:05 UTC</span></td>
+                                    <td><span style="font-family:var(--font-mono);font-size:12px;font-weight:600;">ACC-9998887777</span></td>
+                                    <td><a href="#" style="font-family:var(--font-mono);font-size:12px;color:var(--bank-blue);">TRF-20260403-003</a></td>
+                                    <td><span class="tx-type fee"><i class="fas fa-percentage"></i> FEE</span></td>
+                                    <td class="amount" style="color:#92400e;">-$35.00</td>
+                                    <td>
+                                        <div class="balance-change">
+                                            <span class="before">$72,350.00</span>
+                                            <span class="after" style="color:#92400e;">$72,315.00</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="performer">
+                                            <div class="avatar" style="background:var(--bank-gold);color:var(--bank-navy);">SY</div>
+                                            system
+                                        </span>
+                                    </td>
+                                    <td style="font-size:13px;color:var(--gray-600);">Comisión WIRE: $5.00 flat + 0.2% de $15,000 = $35</td>
+                                </tr>
+                                <tr class="detail-row" id="r7">
+                                    <td colspan="9">
+                                        <div class="detail-inner">
+                                            <div class="detail-field"><div class="label">ID Registro</div><div class="val">550e8400-e29b-41d4-a716-007</div></div>
+                                            <div class="detail-field"><div class="label">Tipo Fee</div><div class="val">FLAT + PERCENTAGE</div></div>
+                                            <div class="detail-field"><div class="label">Cálculo</div><div class="val">$5.00 + ($15,000 × 0.2%) = $35.00</div></div>
+                                            <div class="detail-field"><div class="label">Regla Aplicada</div><div class="val">WIRE: $5 flat + 0.2% del monto</div></div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Row 8: REVERSAL -->
+                                <tr class="expandable" onclick="toggleRow('r8')">
+                                    <td><i class="fas fa-chevron-right expand-icon" id="icon-r8"></i></td>
+                                    <td style="white-space:nowrap;font-size:13px;">2026-04-02<br><span style="color:var(--gray-500);font-size:11px;">14:45:30 UTC</span></td>
+                                    <td><span style="font-family:var(--font-mono);font-size:12px;font-weight:600;">ACC-4445556666</span></td>
+                                    <td><a href="#" style="font-family:var(--font-mono);font-size:12px;color:var(--bank-blue);">TRF-20260402-REV01</a></td>
+                                    <td><span class="tx-type reversal"><i class="fas fa-undo"></i> REVERSAL</span></td>
+                                    <td class="amount positive">+$5,000.00</td>
+                                    <td>
+                                        <div class="balance-change">
+                                            <span class="before">$3,200.00</span>
+                                            <span class="after" style="color:var(--bank-blue);">$8,200.00</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="performer">
+                                            <div class="avatar" style="background:var(--bank-blue);color:white;">MR</div>
+                                            mikeross
+                                        </span>
+                                    </td>
+                                    <td style="font-size:13px;color:var(--gray-600);">Reversión de TRF-20260402-005 (dentro de 24h)</td>
+                                </tr>
+                                <tr class="detail-row" id="r8">
+                                    <td colspan="9">
+                                        <div class="detail-inner">
+                                            <div class="detail-field"><div class="label">ID Registro</div><div class="val">550e8400-e29b-41d4-a716-008</div></div>
+                                            <div class="detail-field"><div class="label">reversedFromId</div><div class="val">a0eebc99-9c0b-4ef8-bb6d-005</div></div>
+                                            <div class="detail-field"><div class="label">Ventana de reversión</div><div class="val">Procesado a 18h de la transferencia original</div></div>
+                                            <div class="detail-field"><div class="label">Estado anterior</div><div class="val" style="color:var(--success);">COMPLETED → REVERSED</div></div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Row 9-12: filling the table -->
+                                <tr class="expandable" onclick="toggleRow('r9')">
+                                    <td><i class="fas fa-chevron-right expand-icon" id="icon-r9"></i></td>
+                                    <td style="white-space:nowrap;font-size:13px;">2026-04-02<br><span style="color:var(--gray-500);font-size:11px;">11:12:00 UTC</span></td>
+                                    <td><span style="font-family:var(--font-mono);font-size:12px;font-weight:600;">ACC-7778889999</span></td>
+                                    <td><a href="#" style="font-family:var(--font-mono);font-size:12px;color:var(--bank-blue);">TRF-20260402-004</a></td>
+                                    <td><span class="tx-type credit"><i class="fas fa-plus-circle"></i> CREDIT</span></td>
+                                    <td class="amount positive">+$850.00</td>
+                                    <td>
+                                        <div class="balance-change">
+                                            <span class="before">$2,100.00</span>
+                                            <span class="after" style="color:var(--success);">$2,950.00</span>
+                                        </div>
+                                    </td>
+                                    <td><span class="performer"><div class="avatar" style="background:var(--success);color:white;">SY</div>system</span></td>
+                                    <td style="font-size:13px;color:var(--gray-600);">Transferencia INTERNAL recibida</td>
+                                </tr>
+                                <tr class="detail-row" id="r9"><td colspan="9"><div class="detail-inner"><div class="detail-field"><div class="label">ID Registro</div><div class="val">550e8400-e29b-41d4-a716-009</div></div><div class="detail-field"><div class="label">Transfer ID</div><div class="val">a0eebc99-9c0b-4ef8-bb6d-004</div></div><div class="detail-field"><div class="label">Tipo</div><div class="val">INTERNAL · $0 fee</div></div><div class="detail-field"><div class="label">Atomicidad</div><div class="val" style="color:var(--success);">@Transactional OK</div></div></div></td></tr>
+
+                                <tr class="expandable" onclick="toggleRow('r10')">
+                                    <td><i class="fas fa-chevron-right expand-icon" id="icon-r10"></i></td>
+                                    <td style="white-space:nowrap;font-size:13px;">2026-04-01<br><span style="color:var(--gray-500);font-size:11px;">09:00:00 UTC</span></td>
+                                    <td><span style="font-family:var(--font-mono);font-size:12px;font-weight:600;">ACC-3216549870</span></td>
+                                    <td><a href="#" style="font-family:var(--font-mono);font-size:12px;color:var(--bank-blue);">TRF-20260401-003</a></td>
+                                    <td><span class="tx-type debit"><i class="fas fa-minus-circle"></i> DEBIT</span></td>
+                                    <td class="amount negative">-$2,400.00</td>
+                                    <td>
+                                        <div class="balance-change">
+                                            <span class="before">$18,400.00</span>
+                                            <span class="after" style="color:var(--danger);">$16,000.00</span>
+                                        </div>
+                                    </td>
+                                    <td><span class="performer"><div class="avatar" style="background:var(--gray-400);color:white;">AC</div>alicec</span></td>
+                                    <td style="font-size:13px;color:var(--gray-600);">Transferencia EXTERNAL enviada</td>
+                                </tr>
+                                <tr class="detail-row" id="r10"><td colspan="9"><div class="detail-inner"><div class="detail-field"><div class="label">ID Registro</div><div class="val">550e8400-e29b-41d4-a716-010</div></div><div class="detail-field"><div class="label">Transfer ID</div><div class="val">a0eebc99-9c0b-4ef8-bb6d-006</div></div><div class="detail-field"><div class="label">Nota</div><div class="val" style="color:var(--warning);">Cuenta posterior fue FROZEN</div></div><div class="detail-field"><div class="label">KYC</div><div class="val">VERIFIED (límites base)</div></div></div></td></tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">Mostrando 1-10 de 18,924 registros · Solo lectura</div>
+                        <div class="pagination-buttons">
+                            <button class="page-btn" disabled>Anterior</button>
+                            <button class="page-btn active">1</button>
+                            <button class="page-btn">2</button>
+                            <button class="page-btn">3</button>
+                            <button class="page-btn">...</button>
+                            <button class="page-btn">1,893</button>
+                            <button class="page-btn">Siguiente</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legend card -->
+            <div class="card" style="margin-top:20px;">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-info-circle" style="color:var(--bank-blue);"></i> Guía de Tipos de Movimiento</h3>
+                </div>
+                <div class="card-body">
+                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;">
+                        <div>
+                            <span class="tx-type debit" style="margin-bottom:10px;display:inline-flex;"><i class="fas fa-minus-circle"></i> DEBIT</span>
+                            <p style="font-size:13px;color:var(--gray-600);">Salida de fondos de la cuenta. Se registra cuando la cuenta origen envía una transferencia. El monto es negativo.</p>
+                        </div>
+                        <div>
+                            <span class="tx-type credit" style="margin-bottom:10px;display:inline-flex;"><i class="fas fa-plus-circle"></i> CREDIT</span>
+                            <p style="font-size:13px;color:var(--gray-600);">Entrada de fondos en la cuenta. Se registra cuando la cuenta destino recibe una transferencia. Incluso cuentas FROZEN pueden recibir.</p>
+                        </div>
+                        <div>
+                            <span class="tx-type fee" style="margin-bottom:10px;display:inline-flex;"><i class="fas fa-percentage"></i> FEE</span>
+                            <p style="font-size:13px;color:var(--gray-600);">Comisión cobrada al emisor. Registro separado que permite auditar exactamente qué se cobró. INTERNAL = $0. EXTERNAL = 0.5%. WIRE = $5 + 0.2%.</p>
+                        </div>
+                        <div>
+                            <span class="tx-type reversal" style="margin-bottom:10px;display:inline-flex;"><i class="fas fa-undo"></i> REVERSAL</span>
+                            <p style="font-size:13px;color:var(--gray-600);">Restitución de fondos por reversión dentro de 24h. Crea una nueva Transfer de tipo REVERSED referenciando el ID original.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    function toggleRow(id) {
+        const row = document.getElementById(id);
+        const icon = document.getElementById('icon-' + id);
+        const isOpen = row.classList.toggle('open');
+        icon.classList.toggle('open', isOpen);
+    }
+
+    function filterByType(type, el) {
+        document.querySelectorAll('.type-chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+    }
+
+    function filterAudit() {
+        const q = document.getElementById('auditSearch').value.toLowerCase();
+        document.querySelectorAll('#auditBody tr.expandable').forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(q) ? '' : 'none';
+        });
+    }
+
+    function exportAudit(format) {
+        const toast = document.createElement('div');
+        toast.style.cssText = `
+            position:fixed;bottom:24px;right:24px;padding:14px 20px;background:white;
+            border-left:4px solid var(--bank-gold);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);
+            font-size:14px;font-weight:500;color:var(--gray-800);z-index:9999;animation:fadeIn .3s ease;
+        `;
+        toast.innerHTML = `<i class="fas fa-shield-alt" style="color:var(--bank-gold);margin-right:8px;"></i> Exportando auditoría en ${format}...`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+</script>
+</body>
+</html>

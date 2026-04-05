@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrativo | Banking Transfer System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/admin-theme.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="bank-logo">
+                    <i class="fas fa-university"></i>
+                </div>
+                <div class="bank-brand">
+                    <h1>SecureBank</h1>
+                    <span>Administración</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="index.html" class="nav-item active">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="users.html" class="nav-item">
+                        <i class="fas fa-users"></i>
+                        <span>Usuarios</span>
+                    </a>
+                    <a href="accounts.html" class="nav-item">
+                        <i class="fas fa-wallet"></i>
+                        <span>Cuentas</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Operaciones</div>
+                    <a href="transfers.html" class="nav-item">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Transferencias</span>
+                        <span class="nav-badge">5</span>
+                    </a>
+                    <a href="approvals.html" class="nav-item">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Aprobaciones</span>
+                        <span class="nav-badge">3</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Reportes</div>
+                    <a href="reports.html" class="nav-item">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Reportes</span>
+                    </a>
+                    <a href="audit.html" class="nav-item">
+                        <i class="fas fa-history"></i>
+                        <span>Auditoría</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="admin-info">
+                    <div class="admin-avatar">AD</div>
+                    <div class="admin-details">
+                        <div class="admin-name">Admin User</div>
+                        <div class="admin-role">Administrador</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Buscar transferencias, cuentas o usuarios...">
+                </div>
+                <div class="header-actions">
+                    <button class="header-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-dot"></span>
+                    </button>
+                    <button class="header-btn">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <div class="page-header">
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Resumen general del sistema bancario</p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card animate-in">
+                        <div class="stat-icon green">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Total Usuarios</div>
+                            <div class="stat-value">2,847</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> 12.5% este mes
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card animate-in">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Cuentas Activas</div>
+                            <div class="stat-value">4,523</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> 8.2% este mes
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card animate-in">
+                        <div class="stat-icon gold">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Transferencias Hoy</div>
+                            <div class="stat-value">$1.2M</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> 23.1% vs ayer
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card animate-in">
+                        <div class="stat-icon red">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Pendientes Aprobación</div>
+                            <div class="stat-value">3</div>
+                            <div class="stat-change negative">
+                                <i class="fas fa-exclamation-circle"></i> Requieren atención
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <!-- Pending Approvals -->
+                    <div class="col-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-clipboard-check" style="color: var(--bank-gold);"></i>
+                                    Transferencias Pendientes de Aprobación
+                                </h3>
+                                <a href="approvals.html" class="btn btn-sm btn-outline">Ver todas</a>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Referencia</th>
+                                                <th>Origen</th>
+                                                <th>Monto</th>
+                                                <th>Tipo</th>
+                                                <th>Solicitada</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>TRF-20260403-A1B2C3</strong></td>
+                                                <td>
+                                                    <div style="font-weight: 600;">John Doe</div>
+                                                    <div style="font-size: 12px; color: var(--gray-500);">ACC-7854213690</div>
+                                                </td>
+                                                <td class="amount negative">-$25,000.00</td>
+                                                <td><span class="badge badge-warning">BUSINESS</span></td>
+                                                <td>Hace 2 horas</td>
+                                                <td>
+                                                    <div class="actions">
+                                                        <button class="action-btn approve" onclick="approveTransfer('TRF-20260403-A1B2C3')">
+                                                            <i class="fas fa-check"></i> Aprobar
+                                                        </button>
+                                                        <button class="action-btn reject" onclick="rejectTransfer('TRF-20260403-A1B2C3')">
+                                                            <i class="fas fa-times"></i> Rechazar
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>TRF-20260403-D4E5F6</strong></td>
+                                                <td>
+                                                    <div style="font-weight: 600;">Jane Smith</div>
+                                                    <div style="font-size: 12px; color: var(--gray-500);">ACC-9658741230</div>
+                                                </td>
+                                                <td class="amount negative">-$5,500.00</td>
+                                                <td><span class="badge badge-info">CHECKING</span></td>
+                                                <td>Hace 4 horas</td>
+                                                <td>
+                                                    <div class="actions">
+                                                        <button class="action-btn approve" onclick="approveTransfer('TRF-20260403-D4E5F6')">
+                                                            <i class="fas fa-check"></i> Aprobar
+                                                        </button>
+                                                        <button class="action-btn reject" onclick="rejectTransfer('TRF-20260403-D4E5F6')">
+                                                            <i class="fas fa-times"></i> Rechazar
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>TRF-20260403-G7H8I9</strong></td>
+                                                <td>
+                                                    <div style="font-weight: 600;">Corp Solutions</div>
+                                                    <div style="font-size: 12px; color: var(--gray-500);">ACC-3214569870</div>
+                                                </td>
+                                                <td class="amount negative">-$50,000.00</td>
+                                                <td><span class="badge badge-warning">BUSINESS</span></td>
+                                                <td>Hace 6 horas</td>
+                                                <td>
+                                                    <div class="actions">
+                                                        <button class="action-btn approve" onclick="approveTransfer('TRF-20260403-G7H8I9')">
+                                                            <i class="fas fa-check"></i> Aprobar
+                                                        </button>
+                                                        <button class="action-btn reject" onclick="rejectTransfer('TRF-20260403-G7H8I9')">
+                                                            <i class="fas fa-times"></i> Rechazar
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="col-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-history" style="color: var(--bank-blue);"></i>
+                                    Actividad Reciente
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="timeline">
+                                    <div class="timeline-item completed">
+                                        <div class="timeline-date">10:30 AM</div>
+                                        <div class="timeline-title">Transferencia Aprobada</div>
+                                        <div class="timeline-desc">TRF-20260403-X9Y8Z7 por $12,500</div>
+                                    </div>
+                                    <div class="timeline-item completed">
+                                        <div class="timeline-date">09:15 AM</div>
+                                        <div class="timeline-title">Cuenta Congelada</div>
+                                        <div class="timeline-desc">ACC-7894561230 por Admin</div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-date">08:45 AM</div>
+                                        <div class="timeline-title">Nuevo Usuario Registrado</div>
+                                        <div class="timeline-desc">user@example.com - KYC: BASIC</div>
+                                    </div>
+                                    <div class="timeline-item completed">
+                                        <div class="timeline-date">08:00 AM</div>
+                                        <div class="timeline-title">Reversión Procesada</div>
+                                        <div class="timeline-desc">TRF-20260402-ABC123 revertida</div>
+                                    </div>
+                                    <div class="timeline-item failed">
+                                        <div class="timeline-date">07:30 AM</div>
+                                        <div class="timeline-title">Transferencia Fallida</div>
+                                        <div class="timeline-desc">Fondos insuficientes - TRF-20260403-FAIL01</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Transfers -->
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-exchange-alt" style="color: var(--success);"></i>
+                                    Últimas Transferencias Completadas
+                                </h3>
+                                <a href="transfers.html" class="btn btn-sm btn-outline">Ver todas</a>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Referencia</th>
+                                                <th>Origen</th>
+                                                <th>Destino</th>
+                                                <th>Monto</th>
+                                                <th>Tipo</th>
+                                                <th>Estado</th>
+                                                <th>Fecha</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>TRF-20260403-001</td>
+                                                <td>ACC-1234567890</td>
+                                                <td>ACC-0987654321</td>
+                                                <td class="amount neutral">$1,250.00</td>
+                                                <td>INTERNAL</td>
+                                                <td><span class="badge badge-success">Completada</span></td>
+                                                <td>2024-04-03 10:30</td>
+                                            </tr>
+                                            <tr>
+                                                <td>TRF-20260403-002</td>
+                                                <td>ACC-5556667777</td>
+                                                <td>ACC-1112223333</td>
+                                                <td class="amount neutral">$3,500.00</td>
+                                                <td>EXTERNAL</td>
+                                                <td><span class="badge badge-success">Completada</span></td>
+                                                <td>2024-04-03 09:45</td>
+                                            </tr>
+                                            <tr>
+                                                <td>TRF-20260403-003</td>
+                                                <td>ACC-9998887777</td>
+                                                <td>EXTERNAL-XXXX</td>
+                                                <td class="amount neutral">$15,000.00</td>
+                                                <td>WIRE</td>
+                                                <td><span class="badge badge-success">Completada</span></td>
+                                                <td>2024-04-03 08:20</td>
+                                            </tr>
+                                            <tr>
+                                                <td>TRF-20260402-004</td>
+                                                <td>ACC-4445556666</td>
+                                                <td>ACC-7778889999</td>
+                                                <td class="amount neutral">$850.00</td>
+                                                <td>INTERNAL</td>
+                                                <td><span class="badge badge-success">Completada</span></td>
+                                                <td>2024-04-02 16:15</td>
+                                            </tr>
+                                            <tr>
+                                                <td>TRF-20260402-005</td>
+                                                <td>ACC-3216549870</td>
+                                                <td>ACC-1472583690</td>
+                                                <td class="amount neutral">$5,000.00</td>
+                                                <td>EXTERNAL</td>
+                                                <td><span class="badge badge-danger">Reversada</span></td>
+                                                <td>2024-04-02 14:30</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="pagination">
+                                    <div class="pagination-info">Mostrando 1-5 de 234 transferencias</div>
+                                    <div class="pagination-buttons">
+                                        <button class="page-btn" disabled>Anterior</button>
+                                        <button class="page-btn active">1</button>
+                                        <button class="page-btn">2</button>
+                                        <button class="page-btn">3</button>
+                                        <button class="page-btn">...</button>
+                                        <button class="page-btn">47</button>
+                                        <button class="page-btn">Siguiente</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal de Aprobación -->
+    <div class="modal-overlay" id="approveModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Aprobar Transferencia</h3>
+                <button class="modal-close" onclick="closeModal('approveModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de que deseas aprobar la transferencia <strong id="approveRef"></strong>?</p>
+                <div class="form-group">
+                    <label class="form-label">Notas (opcional)</label>
+                    <textarea class="form-input" rows="3" placeholder="Añadir notas sobre la decisión..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('approveModal')">Cancelar</button>
+                <button class="btn btn-success" onclick="confirmApprove()">
+                    <i class="fas fa-check"></i> Confirmar Aprobación
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Rechazo -->
+    <div class="modal-overlay" id="rejectModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Rechazar Transferencia</h3>
+                <button class="modal-close" onclick="closeModal('rejectModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de que deseas rechazar la transferencia <strong id="rejectRef"></strong>?</p>
+                <div class="form-group">
+                    <label class="form-label">Motivo del rechazo *</label>
+                    <textarea class="form-input" rows="3" placeholder="Indicar el motivo del rechazo..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('rejectModal')">Cancelar</button>
+                <button class="btn btn-danger" onclick="confirmReject()">
+                    <i class="fas fa-times"></i> Confirmar Rechazo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTransfer = null;
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function approveTransfer(ref) {
+            currentTransfer = ref;
+            document.getElementById('approveRef').textContent = ref;
+            openModal('approveModal');
+        }
+
+        function rejectTransfer(ref) {
+            currentTransfer = ref;
+            document.getElementById('rejectRef').textContent = ref;
+            openModal('rejectModal');
+        }
+
+        function confirmApprove() {
+            console.log('Aprobando transferencia:', currentTransfer);
+            closeModal('approveModal');
+            alert('Transferencia ' + currentTransfer + ' aprobada exitosamente');
+        }
+
+        function confirmReject() {
+            console.log('Rechazando transferencia:', currentTransfer);
+            closeModal('rejectModal');
+            alert('Transferencia ' + currentTransfer + ' rechazada');
+        }
+
+        // Cerrar modales al hacer click fuera
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

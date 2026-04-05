@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Usuarios | Banking Transfer System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/admin-theme.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="bank-logo">
+                    <i class="fas fa-university"></i>
+                </div>
+                <div class="bank-brand">
+                    <h1>SecureBank</h1>
+                    <span>Administración</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="index.html" class="nav-item">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="users.html" class="nav-item active">
+                        <i class="fas fa-users"></i>
+                        <span>Usuarios</span>
+                    </a>
+                    <a href="accounts.html" class="nav-item">
+                        <i class="fas fa-wallet"></i>
+                        <span>Cuentas</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Operaciones</div>
+                    <a href="transfers.html" class="nav-item">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Transferencias</span>
+                    </a>
+                    <a href="approvals.html" class="nav-item">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Aprobaciones</span>
+                        <span class="nav-badge">3</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Reportes</div>
+                    <a href="reports.html" class="nav-item">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Reportes</span>
+                    </a>
+                    <a href="audit.html" class="nav-item">
+                        <i class="fas fa-history"></i>
+                        <span>Auditoría</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="admin-info">
+                    <div class="admin-avatar">AD</div>
+                    <div class="admin-details">
+                        <div class="admin-name">Admin User</div>
+                        <div class="admin-role">Administrador</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Buscar usuarios...">
+                </div>
+                <div class="header-actions">
+                    <button class="header-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-dot"></span>
+                    </button>
+                    <button class="header-btn">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <div class="page-header">
+                    <h1 class="page-title">Gestión de Usuarios</h1>
+                    <p class="page-subtitle">Administrar usuarios del sistema</p>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Total Usuarios</div>
+                            <div class="stat-value">2,847</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Activos</div>
+                            <div class="stat-value">2,523</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon warning" style="background: #fef3c7; color: #d69e2e;">
+                            <i class="fas fa-user-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Suspendidos</div>
+                            <div class="stat-value">324</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #e0e7ff; color: #4c51bf;">
+                            <i class="fas fa-id-card"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">KYC Full</div>
+                            <div class="stat-value">892</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <label class="filter-label">Estado:</label>
+                        <select class="form-select" style="width: 150px;">
+                            <option value="">Todos</option>
+                            <option value="ACTIVE">Activo</option>
+                            <option value="SUSPENDED">Suspendido</option>
+                            <option value="CLOSED">Cerrado</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">KYC:</label>
+                        <select class="form-select" style="width: 150px;">
+                            <option value="">Todos</option>
+                            <option value="BASIC">Basic</option>
+                            <option value="VERIFIED">Verified</option>
+                            <option value="FULL">Full</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Rol:</label>
+                        <select class="form-select" style="width: 150px;">
+                            <option value="">Todos</option>
+                            <option value="USER">Usuario</option>
+                            <option value="ADMIN">Admin</option>
+                            <option value="AUDITOR">Auditor</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" style="margin-left: auto;">
+                        <i class="fas fa-download"></i> Exportar
+                    </button>
+                </div>
+
+                <!-- Users Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Lista de Usuarios</h3>
+                        <span style="font-size: 13px; color: var(--gray-500);">Mostrando 1-10 de 2,847</span>
+                    </div>
+                    <div class="card-body" style="padding: 0;">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Usuario</th>
+                                        <th>Email</th>
+                                        <th>Rol</th>
+                                        <th>KYC</th>
+                                        <th>Estado</th>
+                                        <th>Cuentas</th>
+                                        <th>Registro</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 12px;">
+                                                <div style="width: 36px; height: 36px; background: var(--bank-blue-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">JD</div>
+                                                <div>
+                                                    <div style="font-weight: 600;">John Doe</div>
+                                                    <div style="font-size: 12px; color: var(--gray-500);">johndoe</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>john.doe@example.com</td>
+                                        <td><span class="badge badge-info">ROLE_USER</span></td>
+                                        <td><span class="badge badge-success">FULL</span></td>
+                                        <td><span class="badge badge-success">ACTIVE</span></td>
+                                        <td>3</td>
+                                        <td>2024-01-15</td>
+                                        <td>
+                                            <div class="actions">
+                                                <button class="action-btn view" onclick="viewUser('1')">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="action-btn freeze" onclick="editUser('1')">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 12px;">
+                                                <div style="width: 36px; height: 36px; background: var(--bank-gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--bank-navy); font-weight: 600;">JS</div>
+                                                <div>
+                                                    <div style="font-weight: 600;">Jane Smith</div>
+                                                    <div style="font-size: 12px; color: var(--gray-500);">janesmith</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>jane.smith@company.com</td>
+                                        <td><span class="badge badge-warning">ROLE_ADMIN</span></td>
+                                        <td><span class="badge badge-success">FULL</span></td>
+                                        <td><span class="badge badge-success">ACTIVE</span></td>
+                                        <td>5</td>
+                                        <td>2023-08-20</td>
+                                        <td>
+                                            <div class="actions">
+                                                <button class="action-btn view" onclick="viewUser('2')">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="action-btn freeze" onclick="editUser('2')">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 12px;">
+                                                <div style="width: 36px; height: 36px; background: var(--gray-400); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">MR</div>
+                                                <div>
+                                                    <div style="font-weight: 600;">Mike Ross</div>
+                                                    <div style="font-size: 12px; color: var(--gray-500);">mikeross</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>mike.ross@example.com</td>
+                                        <td><span class="badge badge-info">ROLE_USER</span></td>
+                                        <td><span class="badge badge-neutral">BASIC</span></td>
+                                        <td><span class="badge badge-success">ACTIVE</span></td>
+                                        <td>1</td>
+                                        <td>2024-03-10</td>
+                                        <td>
+                                            <div class="actions">
+                                                <button class="action-btn view" onclick="viewUser('3')">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="action-btn freeze" onclick="editUser('3')">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 12px;">
+                                                <div style="width: 36px; height: 36px; background: var(--danger); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">AC</div>
+                                                <div>
+                                                    <div style="font-weight: 600;">Alice Cooper</div>
+                                                    <div style="font-size: 12px; color: var(--gray-500);">alicec</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>alice.c@example.com</td>
+                                        <td><span class="badge badge-info">ROLE_USER</span></td>
+                                        <td><span class="badge badge-info">VERIFIED</span></td>
+                                        <td><span class="badge badge-danger">SUSPENDED</span></td>
+                                        <td>2</td>
+                                        <td>2024-02-05</td>
+                                        <td>
+                                            <div class="actions">
+                                                <button class="action-btn view" onclick="viewUser('4')">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="action-btn freeze" onclick="editUser('4')">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 12px;">
+                                                <div style="width: 36px; height: 36px; background: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">TB</div>
+                                                <div>
+                                                    <div style="font-weight: 600;">Tom Brown</div>
+                                                    <div style="font-size: 12px; color: var(--gray-500);">tombrown</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>tom.brown@audit.com</td>
+                                        <td><span class="badge badge-neutral">ROLE_AUDITOR</span></td>
+                                        <td><span class="badge badge-success">FULL</span></td>
+                                        <td><span class="badge badge-success">ACTIVE</span></td>
+                                        <td>0</td>
+                                        <td>2023-12-01</td>
+                                        <td>
+                                            <div class="actions">
+                                                <button class="action-btn view" onclick="viewUser('5')">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="action-btn freeze" onclick="editUser('5')">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination">
+                            <div class="pagination-info">Mostrando 1-10 de 2,847 usuarios</div>
+                            <div class="pagination-buttons">
+                                <button class="page-btn" disabled>Anterior</button>
+                                <button class="page-btn active">1</button>
+                                <button class="page-btn">2</button>
+                                <button class="page-btn">3</button>
+                                <button class="page-btn">...</button>
+                                <button class="page-btn">285</button>
+                                <button class="page-btn">Siguiente</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Ver Usuario -->
+    <div class="modal-overlay" id="viewUserModal">
+        <div class="modal" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Detalle de Usuario</h3>
+                <button class="modal-close" onclick="closeModal('viewUserModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; gap: 24px; margin-bottom: 24px;">
+                    <div style="width: 80px; height: 80px; background: var(--bank-blue-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 28px;">JD</div>
+                    <div>
+                        <h2 style="font-size: 22px; margin-bottom: 4px;">John Doe</h2>
+                        <p style="color: var(--gray-500); margin-bottom: 8px;">@johndoe</p>
+                        <div style="display: flex; gap: 8px;">
+                            <span class="badge badge-success">ACTIVE</span>
+                            <span class="badge badge-info">ROLE_USER</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="detail-label">ID de Usuario</span>
+                        <span class="detail-value">550e8400-e29b-41d4-a716-446655440000</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Email</span>
+                        <span class="detail-value">john.doe@example.com</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">KYC Level</span>
+                        <span class="detail-value">FULL</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Cuentas Activas</span>
+                        <span class="detail-value">3 cuentas</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Fecha de Registro</span>
+                        <span class="detail-value">2024-01-15 14:30</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Último Acceso</span>
+                        <span class="detail-value">2024-04-03 09:15</span>
+                    </div>
+                </div>
+
+                <h4 style="margin: 24px 0 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: var(--gray-500);">Cuentas del Usuario</h4>
+                <table class="data-table" style="font-size: 13px;">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Tipo</th>
+                            <th>Balance</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>ACC-7854213690</td>
+                            <td>CHECKING</td>
+                            <td class="amount">$12,450.50</td>
+                            <td><span class="badge badge-success">ACTIVE</span></td>
+                        </tr>
+                        <tr>
+                            <td>ACC-7854213691</td>
+                            <td>SAVINGS</td>
+                            <td class="amount">$45,000.00</td>
+                            <td><span class="badge badge-success">ACTIVE</span></td>
+                        </tr>
+                        <tr>
+                            <td>ACC-7854213692</td>
+                            <td>BUSINESS</td>
+                            <td class="amount">$125,000.00</td>
+                            <td><span class="badge badge-success">ACTIVE</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('viewUserModal')">Cerrar</button>
+                <button class="btn btn-primary" onclick="editUser('1')">
+                    <i class="fas fa-edit"></i> Editar Usuario
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Usuario -->
+    <div class="modal-overlay" id="editUserModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Editar Usuario</h3>
+                <button class="modal-close" onclick="closeModal('editUserModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Estado de la Cuenta</label>
+                    <select class="form-select">
+                        <option value="ACTIVE">ACTIVE</option>
+                        <option value="SUSPENDED">SUSPENDED</option>
+                        <option value="CLOSED">CLOSED</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nivel KYC</label>
+                    <select class="form-select">
+                        <option value="BASIC">BASIC</option>
+                        <option value="VERIFIED">VERIFIED</option>
+                        <option value="FULL" selected>FULL</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Rol</label>
+                    <select class="form-select">
+                        <option value="ROLE_USER" selected>ROLE_USER</option>
+                        <option value="ROLE_ADMIN">ROLE_ADMIN</option>
+                        <option value="ROLE_AUDITOR">ROLE_AUDITOR</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notas de Auditoría</label>
+                    <textarea class="form-input" rows="3" placeholder="Añadir notas sobre los cambios..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('editUserModal')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveUser()">
+                    <i class="fas fa-save"></i> Guardar Cambios
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function viewUser(id) {
+            openModal('viewUserModal');
+        }
+
+        function editUser(id) {
+            closeModal('viewUserModal');
+            openModal('editUserModal');
+        }
+
+        function saveUser() {
+            closeModal('editUserModal');
+            alert('Cambios guardados exitosamente');
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
