@@ -10,10 +10,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('accounts', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->string('id')->primary();
             $table->string('account_number', 20)->unique(); // ACC-XXXXXXXXXX
             $table->string('name')->nullable(); // Name of the account
-            $table->uuid('user_id');
+            $table->string('user_id');
             $table->unsignedTinyInteger('type');                                           // AccountType
             $table->decimal('balance', 15, 2)->default(0.00);
             $table->decimal('frozen_balance', 15, 2)->default(0.00);

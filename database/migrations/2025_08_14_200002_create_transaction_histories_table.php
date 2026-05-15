@@ -9,15 +9,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('transaction_histories', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->uuid('account_id');
-            $table->uuid('transfer_id');
+            $table->string('id')->primary();
+            $table->string('account_id');
+            $table->string('transfer_id');
             $table->unsignedTinyInteger('type'); // TransactionType
             $table->decimal('amount', 15, 2);
             $table->decimal('balance_before', 15, 2);
             $table->decimal('balance_after', 15, 2);
             $table->string('description');
-            $table->uuid('performed_by');
+            $table->string('performed_by');
             $table->timestamp('created_at')->useCurrent(); // Inmutable, sin updated_at
             $table->softDeletes();
 

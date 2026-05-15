@@ -11,10 +11,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('transfers', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->string('id')->primary();
             $table->string('reference_code', 30)->unique(); // TRF-YYYYMMDD-XXXXXXXX
-            $table->uuid('source_account_id');
-            $table->uuid('destination_account_id');
+            $table->string('source_account_id');
+            $table->string('destination_account_id');
             $table->decimal('amount', 15, 2);
             $table->string('currency', 3);
             $table->unsignedTinyInteger('type');                                             // TransferType
@@ -26,7 +26,7 @@ return new class extends Migration
             $table->timestamp('scheduled_at')->nullable();
             $table->timestamp('processed_at')->nullable();
             $table->timestamp('expires_at')->nullable();
-            $table->uuid('reversed_from_id')->nullable();
+            $table->string('reversed_from_id')->nullable();
             $table->string('idempotency_key')->nullable()->index();
             $table->timestamps();
             $table->softDeletes();

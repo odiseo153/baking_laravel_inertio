@@ -9,9 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('transfer_approvals', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->uuid('transfer_id');
-            $table->uuid('reviewed_by');
+            $table->string('id')->primary();
+            $table->string('transfer_id');
+            $table->string('reviewed_by');
             $table->unsignedTinyInteger('decision'); // ApprovalDecision
             $table->text('notes')->nullable();
             $table->timestamp('reviewed_at');
